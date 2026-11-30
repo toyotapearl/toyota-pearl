@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Toyota Booth — ลงทะเบียนรับสิทธิ์</title>
+  <style>
+    :root {
+      --red: #eb0a1e;
+      --red-dark: #c40617;
+      --dark: #18181b;
+      --muted: #52525b;
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --border: #e4e4e7;
+      --line-green: #06c755;
+      --line-green-dark: #05a847;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      align-self: flex-start;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
+      color: #fff;
+      padding: 18px 20px;
+    }
+
+    .header .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      opacity: 0.95;
+    }
+
+    .content {
+      padding: 20px 16px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .dept-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .dept-btn {
+      width: 100%;
+      text-align: left;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .dept-btn.service:hover {
+      border-color: var(--red);
+      background: #fff8f8;
+    }
+
+    .dept-btn.sales {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: #fafafa;
+    }
+
+    .dept-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-soon {
+      font-size: 11px;
+      background: #e4e4e7;
+      color: #3f3f46;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dept-desc {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .req {
+      color: var(--red);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--red);
+    }
+
+    .custom-model-box {
+      display: none;
+      background: #fff8f8;
+      border: 1.5px dashed #fca5a5;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .custom-model-box.show {
+      display: block;
+    }
+
+    .choice-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .choice-item input {
+      margin: 0;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--red);
+    }
+
+    .pdpa-box {
+      background: #fafafa;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 18px;
+    }
+
+    .pdpa-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pdpa-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pdpa-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--dark);
+      cursor: pointer;
+    }
+
+    .pdpa-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      flex-shrink: 0;
+      accent-color: var(--red);
+      cursor: pointer;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--red-dark);
+    }
+
+    .btn-line {
+      background: var(--line-green);
+      color: #fff;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+
+    .btn-line:hover {
+      background: var(--line-green-dark);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .back-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 0 12px;
+      display: inline-block;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .lead-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: var(--red-dark);
+      background: #fff1f2;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* วงล้อขนาดใหญ่เต็มกรอบ */
+    .wheel-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 416px;
+      aspect-ratio: 1 / 1;
+      margin: 16px auto 24px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 19px solid transparent;
+      border-right: 19px solid transparent;
+      border-top: 34px solid #facc15;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+      z-index: 5;
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      border: 7px solid #18181b;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .wheel-hub {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #18181b;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .prize-result {
+      background: #fef2f2;
+      border: 2px solid #fca5a5;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .prize-result.show {
+      display: block;
+    }
+
+    .prize-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--red-dark);
+      margin: 8px 0;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge" id="eventBadge">บูทกิจกรรม: กำลังโหลด...</div>
+      <h1>ลงทะเบียนร่วมลุ้นวงล้อ รับรางวัล</h1>
+      <p>TOYOTA PEARL PHUKET</p>
+    </div>
+
+    <div class="content">
+      <!-- หน้า 1: เลือกแผนก -->
+      <section class="screen active" id="screen-dept">
+        <h2 style="margin: 0 0 6px; font-size: 18px;">กรุณาเลือกแผนกที่สนใจ</h2>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--muted);">เลือกแผนกเพื่อกรอกข้อมูลและรับสิทธิ์หมุนวงล้อ</p>
+
+        <div class="dept-grid">
+          <button type="button" class="dept-btn service" onclick="goToServiceForm()">
+            <div class="dept-title">
+              <span>ฝ่ายบริการ (Service)</span>
+              <span>›</span>
+            </div>
+            <div class="dept-desc">เช็กสภาพรถ, Mobile Service และรับสิทธิ์หมุนวงล้อ</div>
+          </button>
+
+          <button type="button" class="dept-btn sales" onclick="notifySalesSoon()">
+            <div class="dept-title">
+              <span>ฝ่ายขาย (Sales)</span>
+              <span class="pill-soon">เร็วๆ นี้</span>
+            </div>
+            <div class="dept-desc">สอบถามรุ่นรถและข้อเสนอพิเศษ (ยังไม่เปิดให้บริการในรอบนี้)</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- หน้า 2: ฟอร์มฝ่ายบริการ -->
+      <section class="screen" id="screen-service">
+        <button type="button" class="back-link" onclick="showScreen('screen-dept')">‹ กลับไปเลือกแผนก</button>
+        <h2 style="margin: 0 0 14px; font-size: 18px;">ข้อมูลฝ่ายบริการ</h2>
+
+        <div class="error-msg" id="formError"></div>
+
+        <form id="serviceForm" onsubmit="submitServiceForm(event)">
+          <div class="form-group">
+            <label for="name">1. ชื่อ <span class="req">*</span></label>
+            <input type="text" id="name" name="name" required placeholder="เช่น คุณสมชาย / พี่ต้น" />
+          </div>
+
+          <div class="form-group">
+            <label for="phone">2. เบอร์โทรศัพท์ (ตัวเลข 10 หลัก) <span class="req">*</span></label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              inputmode="numeric"
+              maxlength="10"
+              minlength="10"
+              pattern="[0-9]{10}"
+              required
+              placeholder="เช่น 0812345678"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="age">3. อายุ (ตัวเลขเท่านั้น) <span class="req">*</span></label>
+            <input
+              type="text"
+              id="age"
+              name="age"
+              inputmode="numeric"
+              maxlength="3"
+              pattern="[0-9]{2,3}"
+              required
+              placeholder="เช่น 32"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>4. รุ่นรถ - ทะเบียนรถ <span class="req">*</span></label>
+            <div style="display: grid; gap: 10px;">
+              <select id="car_model" name="car_model" required onchange="toggleCustomCarModel()">
+                <option value="">-- เลือกรุ่นรถ Toyota --</option>
+                <option value="Hilux Revo">Hilux Revo</option>
+                <option value="Fortuner">Fortuner</option>
+                <option value="Yaris / Yaris Ativ">Yaris / Yaris Ativ</option>
+                <option value="Yaris Cross">Yaris Cross</option>
+                <option value="Corolla Altis">Corolla Altis</option>
+                <option value="Corolla Cross">Corolla Cross</option>
+                <option value="Camry">Camry</option>
+                <option value="อื่นๆ">อื่นๆ</option>
+              </select>
+
+              <div class="custom-model-box" id="customModelBox">
+                <label for="custom_car_model" style="font-size: 13px; margin-bottom: 6px;">
+                  ระบุรุ่นรถของคุณ <span class="req">*</span>
+                </label>
+                <input
+                  type="text"
+                  id="custom_car_model"
+                  name="custom_car_model"
+                  placeholder="พิมพ์รุ่นรถ เช่น Commuter, Veloz, Majesta..."
+                />
+              </div>
+
+              <input type="text" id="license_plate" name="license_plate" required placeholder="ทะเบียนรถ เช่น กข 1234 พังงา" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>5. ปกติรถของท่านจอดและใช้งานอยู่ที่ใด <span class="req">*</span></label>
+            <div class="choice-group">
+              <label class="choice-item">
+                <input type="radio" name="parking_area" value="บนเกาะ" required />
+                <span>บนเกาะ</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="parking_area" value="พังงา" />
+                <span>พังงา</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="parking_area" value="กระบี่" />
+                <span>กระบี่</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="parking_area" value="ภูเก็ต" />
+                <span>ภูเก็ต</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>6. ท่านสนใจบริการ Mobile Service บนเกาะยาว หรือไม่ <span class="req">*</span></label>
+            <div class="choice-group">
+              <label class="choice-item">
+                <input type="radio" name="mobile_service" value="สนใจ" required />
+                <span>สนใจ</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="mobile_service" value="ไม่สนใจ" />
+                <span>ไม่สนใจ</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="mobile_service" value="สอบถามข้อมูลเพิ่มเติม" />
+                <span>สอบถามข้อมูลเพิ่มเติม</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="pdpa-box">
+            <div class="pdpa-title">7. การให้ความยินยอมคุ้มครองข้อมูลส่วนบุคคล (PDPA) <span class="req">*</span></div>
+            <div class="pdpa-desc">
+              ข้าพเจ้ายินยอมให้บริษัท โตโยต้าเพิร์ล ผู้จำหน่ายโตโยต้า จำกัด (TOYOTA PEARL PHUKET) เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล เพื่อการให้บริการหลังการขาย การติดต่อประสานงานด้านบริการและ Mobile Service การแจ้งข่าวสารสิทธิประโยชน์ รวมถึงการร่วมกิจกรรมลุ้นรับของรางวัลตามนโยบายความเป็นส่วนตัว
+            </div>
+            <label class="pdpa-check">
+              <input type="checkbox" id="pdpa_consent" name="pdpa_consent" required />
+              <span>ข้าพเจ้ายินยอมรับการให้ความยินยอมในการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล (PDPA)</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="submitBtn">บันทึกข้อมูลและไปต่อ</button>
+        </form>
+      </section>
+
+      <!-- หน้า 3: เพิ่มเพื่อน LINE -->
+      <section class="screen" id="screen-line">
+        <h2 style="margin: 0 0 8px; font-size: 18px;">บันทึกข้อมูลเรียบร้อยแล้ว</h2>
+        <div class="info-box">
+          <div>ผู้ลงทะเบียน: <strong id="summaryName">-</strong></div>
+          <div style="margin-top: 6px;">รหัสอ้างอิง: <span class="lead-code" id="summaryLeadId">-</span></div>
+        </div>
+
+        <p style="font-size: 14px; line-height: 1.5; margin-bottom: 16px;">
+          กรุณากด <strong>เพิ่มเพื่อน LINE Official</strong> เพื่อรับข่าวสารและสิทธิ์หมุนวงล้อสุ่มโชค 1 ครั้ง
+        </p>
+
+        <a id="lineAddBtn" href="#" target="_blank" rel="noopener" class="btn btn-line" onclick="onClickAddLine()">
+          เพิ่มเพื่อน LINE Official
+        </a>
+
+        <button type="button" class="btn btn-primary" id="toWheelBtn" style="margin-top: 12px;" onclick="goToWheel()" disabled>
+          เพิ่มเพื่อนแล้ว → ไปหน้าหมุนวงล้อ
+        </button>
+
+        <p id="lineHint" style="font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px;">
+          กดปุ่มเพิ่มเพื่อน LINE ก่อน เพื่อปลดล็อกปุ่มหมุนวงล้อ
+        </p>
+      </section>
+
+      <!-- หน้า 4: วงล้อสุ่มโชค -->
+      <section class="screen" id="screen-wheel">
+        <h2 style="margin: 0 0 4px; font-size: 20px; text-align: center;">วงล้อสุ่มโชค</h2>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--muted); text-align: center;">
+          สิทธิ์หมุน 1 ครั้ง | รหัส: <span class="lead-code" id="wheelLeadId">-</span>
+        </p>
+
+        <div class="wheel-wrap">
+          <div class="pointer"></div>
+          <canvas id="wheelCanvas" width="800" height="800"></canvas>
+          <div class="wheel-hub"></div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="spinBtn" onclick="spinWheel()">
+          กดเพื่อหมุนวงล้อ
+        </button>
+
+        <div class="prize-result" id="prizeResultBox">
+          <div style="font-size: 14px; color: var(--muted);">ยินดีด้วย! คุณได้รับรางวัล</div>
+          <div class="prize-name" id="prizeText">-</div>
+          <div style="font-size: 13px; color: var(--muted);" id="prizeTime">-</div>
+          <div style="font-size: 13px; font-weight: 600; color: var(--dark); margin-top: 8px;">
+            กรุณาแสดงหน้าจอนี้ให้เจ้าหน้าที่หน้าบูทเพื่อรับของรางวัล
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const eventName = urlParams.get("event") || BOOTH_CONFIG.DEFAULT_EVENT || "เกาะยาว";
+    document.getElementById("eventBadge").textContent = "บูทกิจกรรม: " + eventName;
+    document.getElementById("lineAddBtn").href = BOOTH_CONFIG.LINE_ADD_URL;
+
+    const phoneInput = document.getElementById("phone");
+    phoneInput.addEventListener("input", () => {
+      phoneInput.value = phoneInput.value.replace(/[^0-9]/g, "").slice(0, 10);
+    });
+
+    const ageInput = document.getElementById("age");
+    ageInput.addEventListener("input", () => {
+      ageInput.value = ageInput.value.replace(/[^0-9]/g, "").slice(0, 3);
+    });
+
+    function toggleCustomCarModel() {
+      const selectEl = document.getElementById("car_model");
+      const boxEl = document.getElementById("customModelBox");
+      const customInput = document.getElementById("custom_car_model");
+
+      if (selectEl.value === "อื่นๆ") {
+        boxEl.classList.add("show");
+        customInput.required = true;
+        setTimeout(() => customInput.focus(), 50);
+      } else {
+        boxEl.classList.remove("show");
+        customInput.required = false;
+        customInput.value = "";
+      }
+    }
+
+    let activePrizes = [];
+    let currentLeadId = "";
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await fetchAvailablePrizes();
+
+      const savedLeadId = localStorage.getItem("toyota_last_lead_id");
+      if (savedLeadId) {
+        const savedPrize = localStorage.getItem("toyota_spun_" + savedLeadId);
+        if (savedPrize) {
+          currentLeadId = savedLeadId;
+          document.getElementById("wheelLeadId").textContent = currentLeadId;
+          drawWheel();
+          checkSpinLockState();
+          showScreen("screen-wheel");
+        }
+      }
+    });
+
+    async function fetchAvailablePrizes() {
+      try {
+        const res = await fetch(BOOTH_CONFIG.WEB_APP_URL + "?action=get_prizes");
+        const data = await res.json();
+        if (data.status === "success" && Array.isArray(data.prizes) && data.prizes.length > 0) {
+          activePrizes = data.prizes;
+          return;
+        }
+      } catch (err) {
+        console.warn("ดึงรางวัลจาก Sheets ไม่สำเร็จ ใช้ค่าสำรองชั่วคราว:", err);
+      }
+      activePrizes = (BOOTH_CONFIG.PRIZES || []).filter((p) => p.weight > 0);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToServiceForm() {
+      showScreen("screen-service");
+    }
+
+    function notifySalesSoon() {
+      alert("ฝ่ายขายยังไม่เปิดให้บริการในรอบนี้ครับ กรุณาเลือก 'ฝ่ายบริการ'");
+    }
+
+    function showFormError(msg) {
+      const box = document.getElementById("formError");
+      box.textContent = msg;
+      box.classList.add("show");
+    }
+
+    function hideFormError() {
+      const box = document.getElementById("formError");
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+
+    async function submitServiceForm(e) {
+      e.preventDefault();
+      hideFormError();
+
+      if (!BOOTH_CONFIG.WEB_APP_URL || BOOTH_CONFIG.WEB_APP_URL.includes("วาง_WEB_APP_URL")) {
+        showFormError("ยังไม่ได้ตั้งค่า WEB_APP_URL ในไฟล์ config.js");
+        return;
+      }
+
+      const formData = new FormData(e.target);
+      const phoneVal = formData.get("phone").trim();
+      const ageNum = Number(formData.get("age").trim());
+      const selectedModel = formData.get("car_model").trim();
+      const customModel = formData.get("custom_car_model").trim();
+      const finalCarModel = selectedModel === "อื่นๆ" ? customModel : selectedModel;
+      const pdpaChecked = document.getElementById("pdpa_consent").checked;
+
+      if (phoneVal.length !== 10) {
+        showFormError("กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก");
+        phoneInput.focus();
+        return;
+      }
+
+      if (!ageNum || ageNum < 15 || ageNum > 100) {
+        showFormError("กรุณากรอกอายุให้ถูกต้อง (ระหว่าง 15 - 100 ปี)");
+        ageInput.focus();
+        return;
+      }
+
+      if (!finalCarModel) {
+        showFormError("กรุณาระบุรุ่นรถของท่าน");
+        if (selectedModel === "อื่นๆ") {
+          document.getElementById("custom_car_model").focus();
+        } else {
+          document.getElementById("car_model").focus();
+        }
+        return;
+      }
+
+      if (!pdpaChecked) {
+        showFormError("กรุณากดยอมรับการให้ความยินยอมในการเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล (PDPA) ก่อนดำเนินการต่อ");
+        document.getElementById("pdpa_consent").focus();
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "กำลังบันทึกข้อมูล...";
+
+      const payload = {
+        action: "create_lead",
+        event: eventName,
+        name: formData.get("name").trim(),
+        phone: phoneVal,
+        age: String(ageNum),
+        car_model: finalCarModel,
+        license_plate: formData.get("license_plate").trim(),
+        parking_area: formData.get("parking_area"),
+        mobile_service: formData.get("mobile_service"),
+        pdpa_consent: "ยินยอม"
+      };
+
+      try {
+        const res = await fetch(BOOTH_CONFIG.WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status !== "success") {
+          throw new Error(result.message || "บันทึกข้อมูลไม่สำเร็จ");
+        }
+
+        currentLeadId = result.leadId;
+        localStorage.setItem("toyota_last_lead_id", currentLeadId);
+
+        document.getElementById("summaryName").textContent = payload.name;
+        document.getElementById("summaryLeadId").textContent = currentLeadId;
+        document.getElementById("wheelLeadId").textContent = currentLeadId;
+
+        document.getElementById("toWheelBtn").disabled = true;
+        document.getElementById("lineHint").textContent = "กดปุ่มเพิ่มเพื่อน LINE ก่อน เพื่อปลดล็อกปุ่มหมุนวงล้อ";
+
+        showScreen("screen-line");
+      } catch (err) {
+        showFormError("เกิดข้อผิดพลาดในการส่งข้อมูล: " + err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "บันทึกข้อมูลและไปต่อ";
+      }
+    }
+
+    function onClickAddLine() {
+      setTimeout(() => {
+        document.getElementById("toWheelBtn").disabled = false;
+        document.getElementById("lineHint").textContent = "หากเพิ่มเพื่อนในแอป LINE แล้ว กดปุ่มด้านบนเพื่อหมุนวงล้อได้เลย";
+      }, 2000);
+    }
+
+    async function goToWheel() {
+      await fetchAvailablePrizes();
+      drawWheel();
+      checkSpinLockState();
+      showScreen("screen-wheel");
+    }
+
+    function getSpinStorageKey() {
+      return "toyota_spun_" + (currentLeadId || "default");
+    }
+
+    function checkSpinLockState() {
+      const savedPrize = localStorage.getItem(getSpinStorageKey());
+      const spinBtn = document.getElementById("spinBtn");
+      if (savedPrize) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = "ใช้สิทธิ์หมุนวงล้อครบแล้ว";
+        showPrizeResult(savedPrize, "บันทึกสิทธิ์เรียบร้อยแล้ว");
+      } else if (activePrizes.length === 0) {
+        spinBtn.disabled = true;
+        spinBtn.textContent = "ขออภัย ของรางวัลในรอบนี้หมดแล้ว";
+      } else {
+        spinBtn.disabled = false;
+        spinBtn.textContent = "กดเพื่อหมุนวงล้อ";
+        document.getElementById("prizeResultBox").classList.remove("show");
+      }
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const prizes = activePrizes;
+      const count = prizes.length;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 4;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (count === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.fillStyle = "#3f3f46";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("ของรางวัลหมดแล้ว", cx, cy + 10);
+        return;
+      }
+
+      const arc = (2 * Math.PI) / count;
+      const colors = [
+        "#dc2626", "#18181b", "#e11d48", "#3f3f46", "#b91c1c",
+        "#27272a", "#ef4444", "#09090b", "#be123c", "#52525b"
+      ];
+
+      prizes.forEach((item, idx) => {
+        const startAngle = idx * arc - Math.PI / 2;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = colors[idx % colors.length];
+        ctx.fill();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.fillStyle = item.weight <= 3 ? "#fde047" : "#ffffff";
+        ctx.font = count > 8 ? "bold 23px sans-serif" : "bold 26px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(item.label, r - 30, 8);
+        ctx.restore();
+      });
+    }
+
+    async function spinWheel() {
+      if (isSpinning || localStorage.getItem(getSpinStorageKey()) || activePrizes.length === 0) return;
+
+      isSpinning = true;
+      const spinBtn = document.getElementById("spinBtn");
+      const canvas = document.getElementById("wheelCanvas");
+      spinBtn.disabled = true;
+      spinBtn.textContent = "กำลังสุ่มและตัดสต็อก...";
+
+      try {
+        const res = await fetch(BOOTH_CONFIG.WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "spin_wheel",
+            leadId: currentLeadId
+          })
+        });
+        const result = await res.json();
+
+        if (result.status !== "success" && result.status !== "already_spun") {
+          throw new Error(result.message || "ไม่สามารถสุ่มรางวัลได้");
+        }
+
+        const prizeLabel = result.prize;
+        let winIndex = activePrizes.findIndex((p) => p.label === prizeLabel);
+
+        if (winIndex === -1 && Array.isArray(result.remainingPrizes) && result.remainingPrizes.length > 0) {
+          activePrizes = result.remainingPrizes;
+          drawWheel();
+          winIndex = activePrizes.findIndex((p) => p.label === prizeLabel);
+        }
+        if (winIndex === -1) winIndex = 0;
+
+        const count = activePrizes.length;
+        const sliceDeg = 360 / count;
+        const randomOffset = (Math.random() - 0.5) * (sliceDeg * 0.5);
+        const sliceCenterDeg = winIndex * sliceDeg + sliceDeg / 2 + randomOffset;
+        const desiredMod = (360 - (sliceCenterDeg % 360)) % 360;
+        const currentMod = currentRotation % 360;
+        let deltaToDesired = (desiredMod - currentMod + 360) % 360;
+        if (deltaToDesired < 30) deltaToDesired += 360;
+
+        currentRotation += 360 * 8 + deltaToDesired;
+        spinBtn.textContent = "กำลังหมุนลุ้นรางวัล...";
+        canvas.style.transition = "transform 6.5s cubic-bezier(0.08, 0.85, 0.15, 1)";
+        canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+          localStorage.setItem(getSpinStorageKey(), prizeLabel);
+          if (Array.isArray(result.remainingPrizes)) {
+            activePrizes = result.remainingPrizes;
+          }
+          const nowText = "เวลาที่ได้รับ: " + new Date().toLocaleTimeString("th-TH");
+          showPrizeResult(prizeLabel, nowText);
+          spinBtn.textContent = "ใช้สิทธิ์หมุนวงล้อครบแล้ว";
+          isSpinning = false;
+        }, 6600);
+      } catch (err) {
+        alert("เกิดข้อผิดพลาด: " + err.message);
+        spinBtn.disabled = false;
+        spinBtn.textContent = "กดเพื่อหมุนวงล้อ";
+        isSpinning = false;
+      }
+    }
+
+    function showPrizeResult(prizeLabel, timeInfo) {
+      document.getElementById("prizeText").textContent = prizeLabel;
+      document.getElementById("prizeTime").textContent = timeInfo;
+      document.getElementById("prizeResultBox").classList.add("show");
+    }
+  </script>
+</body>
+</html>
